@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Search Licenses</title>
+<style>
+body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 30px 15px; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; box-sizing: border-box; }
+.container { background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.1); width: 100%; max-width: 700px; margin-bottom: 30px; }
+h2, h3 { text-align: center; color: #333; margin-bottom: 15px; }
+label { display: block; margin-top: 10px; margin-bottom: 5px; color: #555; }
+input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+button { margin-top: 20px; width: 100%; background-color: #af1848; color: white; padding: 12px; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+button:hover { background-color: #661023; }
+.error-message { color: red; margin-top: 10px; display: none; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; background-color: white; margin-top: 20px; }
+th, td { padding: 8px 10px; border: 1px solid #ddd; text-align: left; overflow-wrap: break-word; }
+thead { background-color: #af1848; color: white; }
+tbody tr:nth-child(even) { background-color: #f9f9f9; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Search Existing Licenses</h2>
+  <h3>Please fill in at least one field:</h3>
+  <form id="editForm" method="POST" action="{{ url_for('searchEdit') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="owner_fname">Owner First Name:</label>
+    <input type="text" id="owner_fname" name="owner_fname" />
+    <label for="owner_lname">Owner Last Name:</label>
+    <input type="text" id="owner_lname" name="owner_lname" />
+    <label for="address">Address (Street/Town/City):</label>
+    <input type="text" id="address" name="address" />
+    <label for="dog_name">Dog Name:</label>
+    <input type="text" id="dog_name" name="dog_name" />
+    <div class="error-message" id="error-message">Please fill in at least one field to search.</div>
+    <button type="submit">Search Licenses</button>
+  </form>
+
+  {% if licenses %}
+  <h3>Search Results</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Owner</th>
+        <th>Dog Name</th>
+        <th>Address</th>
+        <th>Select</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for license in licenses %}
+      <tr>
+        <td>{{ license.fname }} {{ license.lname }}</td>
+        <td>{{ license.dname }}</td>
+        <td>{{ license.street }}, {{ license.city }}, {{ license.state }} {{ license.zip }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('edit_select_license') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="odid" value="{{ license.odid }}">
+            <button type="submit">➕</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+<script>
+document.getElementById('editForm').addEventListener('submit', function(event) {
+  const fname = document.getElementById('owner_fname').value.trim();
+  const lname = document.getElementById('owner_lname').value.trim();
+  const addr = document.getElementById('address').value.trim();
+  const dog = document.getElementById('dog_name').value.trim();
+  if (!fname && !lname && !addr && !dog) {
+    event.preventDefault();
+    document.getElementById('error-message').style.display = 'block';
+  } else {
+    document.getElementById('error-message').style.display = 'none';
+  }
+});
+</script>
+</body>
+</html>

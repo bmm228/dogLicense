@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Find Existing Owner</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 30px 15px; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; box-sizing: border-box; }
+        .existing-container, .new-owner-container { background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; margin: 0 auto 30px auto; box-sizing: border-box; }
+        h2, h3 { text-align: center; color: #333; margin-bottom: 20px; }
+        label { display: block; margin-top: 15px; margin-bottom: 5px; color: #555; }
+        input[type="text"], input[type="email"], input[type="tel"], select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-family: Arial, sans-serif; font-size: 16px; color: #333; }
+        button { margin-top: 25px; width: 100%; background-color: #af1848; color: white; padding: 12px; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+        button:hover { background-color: #661023; }
+        .error-message { color: red; margin-top: 10px; display: none; }
+        .button-group { display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; }
+        .toggle-button { flex: 1; max-width: 150px; background-color: #af1848; color: white; border: none; padding: 12px 0; border-radius: 5px; cursor: pointer; font-size: 16px; transition: background-color 0.3s ease; }
+        .toggle-button.active { background-color: #661023; }
+        table { width: 100%; max-width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; background-color: white; }
+        th, td { padding: 8px 10px; border: 1px solid #ddd; text-align: left; overflow-wrap: break-word; }
+        thead { background-color: #af1848; color: white; }
+        tbody tr:nth-child(even) { background-color: #f9f9f9; }
+        .add-btn { background: none; border: none; cursor: pointer; font-size: 16px; color: #af1848; text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div style="max-width: 1000px; margin: 0 auto; padding: 0 15px;">
+
+    <!-- Toggle Buttons -->
+    <div class="button-group">
+        <button type="button" id="showExisting" class="toggle-button active">Find Existing Owner</button>
+        <button type="button" id="showNewOwner" class="toggle-button">Add New Owner</button>
+    </div>
+
+    <!-- Existing Owner Form -->
+    <div id="existingOwnerForm" class="existing-container">
+        <h2>Find Existing Owner</h2>
+        <h3>Please fill in at least one field:</h3>
+        <form id="renewForm" method="POST" action="{{ url_for('existingOwner') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="fname">Owner's First Name:</label>
+            <input type="text" id="fname" name="fname" />
+            <label for="lname">Owner's Last Name:</label>
+            <input type="text" id="lname" name="lname" />
+            <label for="street">Street Address:</label>
+            <input type="text" id="street" name="street" />
+            <label for="telephone">Telephone Number:</label>
+            <input type="tel" id="telephone" name="telephone" maxlength="12" placeholder="000-000-0000" />
+            <label for="email">Email Address:</label>
+            <input type="email" id="email" name="email" />
+            <div class="error-message" id="error-message">Please fill in at least one field to continue.</div>
+            <button type="submit" name="search" value="1">Search For Owner</button>
+        </form>
+    </div>
+
+    <!-- Add New Owner Form -->
+    <div id="addNewOwnerForm" class="new-owner-container" style="display:none;">
+        <h2>Add New Owner</h2>
+        <form method="POST" action="{{ url_for('addNewOwner') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="newFname">First Name:</label><input type="text" id="newFname" name="fname" required />
+            <label for="newLname">Last Name:</label><input type="text" id="newLname" name="lname" required />
+            <label for="newTelephone">Telephone Number:</label><input type="tel" id="newTelephone" name="telephone" required placeholder="000-000-0000" maxlength="15" />
+            <label for="newDOB">Date of Birth:</label><input type="text" id="newDOB" name="dob" required />
+            <label for="newStreet">Street Address:</label><input type="text" id="newStreet" name="street" required />
+            <label for="newTownship">Township:</label><input type="text" id="newTownship" name="township" required />
+            <label for="newCity">City:</label><input type="text" id="newCity" name="city" required />
+            <label for="newState">State:</label>
+            <select id="newState" name="state" required>
+                <option value="">-- Select State --</option>
+                {% for st in ["AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"] %}
+                <option value="{{ st }}" {% if st=="PA" %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+            <label for="newZip">ZIP Code:</label><input type="text" id="newZip" name="zip" required maxlength="10" />
+            <label for="newEmail">Email Address:</label><input type="email" id="newEmail" name="email" required />
+            <button type="submit">Add Owner</button>
+        </form>
+    </div>
+
+    <!-- Search Results -->
+    {% if owners %}
+    <h3>Search Results</h3>
+    <table>
+        <thead>
+            <tr><th>Name</th><th>Email</th><th>Phone</th><th>DOB</th><th>Address</th><th>Add</th></tr>
+        </thead>
+        <tbody>
+            {% for owner in owners %}
+            <tr>
+                <td>{{ owner.fname }} {{ owner.lname }}</td>
+                <td>{{ owner.email }}</td>
+                <td>{{ owner.telephone }}</td>
+                <td>{{ owner.dob }}</td>
+                <td>{{ owner.street }}, {{ owner.city }}, {{ owner.state }} {{ owner.zip }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('select_owner') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="oid" value="{{ owner.oid }}">
+                        <button type="submit" class="add-btn">➕ Add</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    <!-- Selected Owners -->
+    <h3>Selected Owners</h3>
+    <table>
+        <thead>
+            <tr><th>First Name</th><th>Last Name</th><th>Telephone</th><th>DOB</th><th>Street</th><th>Township</th><th>City</th><th>State</th><th>Zip</th><th>Email</th></tr>
+        </thead>
+        <tbody>
+            {% for owner in selected_owners %}
+            <tr>
+                <td>{{ owner.fname }}</td><td>{{ owner.lname }}</td><td>{{ owner.telephone }}</td><td>{{ owner.dob }}</td><td>{{ owner.street }}</td><td>{{ owner.township }}</td><td>{{ owner.city }}</td><td>{{ owner.state }}</td><td>{{ owner.zip }}</td><td>{{ owner.email }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Add Dogs Button -->
+    {% if selected_owners %}
+    <div style="margin-top: 20px; text-align: center;">
+        <form method="GET" action="{{ url_for('dogInfo') }}">
+            <input type="hidden" name="owner_ids" value="{{ selected_owners | map(attribute='oid') | join(',') }}">
+            <button type="submit">Add Dogs</button>
+        </form>
+
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+    // Toggle forms
+    const showExistingBtn = document.getElementById('showExisting'); 
+    const showNewOwnerBtn = document.getElementById('showNewOwner'); 
+    const existingForm = document.getElementById('existingOwnerForm'); 
+    const newOwnerForm = document.getElementById('addNewOwnerForm');
+
+    showExistingBtn.addEventListener('click', () => {
+        existingForm.style.display = 'block';
+        newOwnerForm.style.display = 'none';
+        showExistingBtn.classList.add('active');
+        showNewOwnerBtn.classList.remove('active');
+    });
+
+    showNewOwnerBtn.addEventListener('click', () => {
+        existingForm.style.display = 'none';
+        newOwnerForm.style.display = 'block';
+        showExistingBtn.classList.remove('active');
+        showNewOwnerBtn.classList.add('active');
+    });
+
+    // Require at least one search field
+    document.getElementById('renewForm').addEventListener('submit', function(event) {
+        const fname = document.getElementById('fname').value.trim();
+        const lname = document.getElementById('lname').value.trim();
+        const street = document.getElementById('street').value.trim();
+        const telephone = document.getElementById('telephone').value.trim();
+        const email = document.getElementById('email').value.trim();
+        if (!fname && !lname && !street && !telephone && !email) {
+            event.preventDefault();
+            document.getElementById('error-message').style.display = 'block';
+        } else { 
+            document.getElementById('error-message').style.display = 'none'; 
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dog Cart</title>
+</head>
+<body>
+    <h1>Your Dog Cart</h1>
+
+    {% if dogs %}
+        <ul>
+        {% for dog in dogs %}
+            <li>{{ dog.dname }} - Owner ID: {{ dog.oid }}</li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No dogs in your cart.</p>
+    {% endif %}
+</body>
+</html>

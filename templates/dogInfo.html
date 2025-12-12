@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Add Dog Info</title>
+<style>
+  body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 30px 15px; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; box-sizing: border-box; }
+  .dog-container { background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; margin-bottom: 30px; box-sizing: border-box; }
+  h2 { text-align: center; color: #333; margin-bottom: 20px; }
+  label { display: block; margin-top: 15px; margin-bottom: 5px; color: #555; }
+  input[type="text"], input[type="number"], input[type="date"], select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-family: Arial, sans-serif; font-size: 16px; color: #333; }
+  button { margin-top: 25px; width: 100%; background-color: #af1848; color: white; padding: 12px; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+  button:hover { background-color: #661023; }
+  .button-group { display: flex; justify-content: space-between; gap: 15px; margin-top: 20px; }
+  .button-group button { flex: 1; }
+</style>
+</head>
+<body>
+
+<div class="dog-container">
+  <h2>Add Dog Info</h2>
+  <form method="POST" action="{{ url_for('dogInfo') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="date_of_sale"> Date of Sale:</label>
+  <input type="date" id="date_of_sale" name="date_of_sale" required>
+
+  <label for="dname">Dog Name:</label>
+  <input type="text" id="dname" name="dname" required>
+
+  <label for="age">Age:</label>
+  <input type="number" id="age" name="age" required>
+
+  <label for="breed">Breed:</label>
+  <input type="text" id="breed" name="breed" required>
+
+  <label for="color">Color:</label>
+  <input type="text" id="color" name="color" required>
+
+  <label for="gender">Gender:</label>
+  <select id="gender" name="gender" required>
+    <option value="">-- Select Gender --</option>
+    <option value="Male">Male</option>
+    <option value="Female">Female</option>
+  </select>
+
+  <div style="margin-top: 20px; display: flex; gap: 15px;">
+    <button type="submit" name="action" value="add"
+      style="flex: 1; background-color: #af1848; color: white; padding: 12px; border: none; border-radius: 4px; cursor: pointer;">
+      ➕ Add Another Dog
+    </button>
+    <button type="submit" name="action" value="view"
+      style="flex: 1; background-color: #007bff; color: white; padding: 12px; border: none; border-radius: 4px; cursor: pointer;">
+      🛒 Add to Cart & View
+    </button>
+  </div>
+</form>
+
+</div>
+
+<script>
+  const dateInput = document.getElementById('date_of_sale');
+  const today = new Date();
+  dateInput.value = today.toISOString().split('T')[0]; // YYYY-MM-DD
+</script>
+
+
+</body>
+</html>

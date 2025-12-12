@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reports</title>
+<style>
+    body { font-family: Arial, sans-serif; background-color: #f4f4f4; display: flex; justify-content: center; align-items: flex-start; padding: 50px 15px; }
+    .container { background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+    h1 { text-align: center; color: #333; margin-bottom: 20px; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; color: #555; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+    button { background-color: #af1848; color: white; padding: 10px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px; margin-top: 10px; }
+    button:hover { background-color: #661023; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { padding: 8px; border: 1px solid #ddd; text-align: left; }
+    thead { background-color: #af1848; color: white; }
+    .flash-message { padding: 10px; margin-bottom: 10px; border-radius: 4px; }
+    .flash-message.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .flash-message.danger { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Sales Reports</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash-message {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('reports') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- Report Type Dropdown -->
+        <div class="form-group">
+            <label for="report_type">Report Type</label>
+            <select name="report_type" id="report_type" required>
+                <option value="">-- Select Report Type --</option>
+                <option value="daily" {% if request.form.report_type=='daily' %}selected{% endif %}>Daily Sales</option>
+                <option value="monthly" {% if request.form.report_type=='monthly' %}selected{% endif %}>Monthly Sales</option>
+                <option value="annual" {% if request.form.report_type=='annual' %}selected{% endif %}>Annual Sales</option>
+            </select>
+        </div>
+
+        <!-- Dynamic Inputs -->
+        <div id="daily_input" class="form-group" style="display:none;">
+            <label for="daily_date">Select Date</label>
+            <input type="date" name="daily_date" id="daily_date" value="{{ request.form.daily_date }}">
+        </div>
+
+        <div id="monthly_input" class="form-group" style="display:none;">
+            <label for="month">Month</label>
+            <select name="month" id="month">
+                {% for m in range(1,13) %}
+                <option value="{{ m }}" {% if request.form.month == m|string %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+            <label for="month_year">Year</label>
+            <select name="month_year" id="month_year">
+                {% for y in range(2020, 2031) %}
+                <option value="{{ y }}" {% if request.form.month_year == y|string %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div id="annual_input" class="form-group" style="display:none;">
+            <label for="year">Year</label>
+            <select name="year" id="year">
+                {% for y in range(2020, 2031) %}
+                <option value="{{ y }}" {% if request.form.year == y|string %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Buttons -->
+        <button type="submit">Generate Report</button>
+    </form>
+
+    <form action="{{ url_for('dashboard') }}" method="get">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Back to Dashboard</button>
+    </form>
+
+    {% if report_data %}
+    <!-- Download PDF -->
+    <form action="{{ url_for('reports_pdf') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="report_type" value="{{ request.form.report_type }}">
+        <input type="hidden" name="daily_date" value="{{ request.form.daily_date }}">
+        <input type="hidden" name="month" value="{{ request.form.month }}">
+        <input type="hidden" name="month_year" value="{{ request.form.month_year }}">
+        <input type="hidden" name="year" value="{{ request.form.year }}">
+        <button type="submit">Download PDF</button>
+    </form>
+
+    <!-- Report Table -->
+    <table>
+        <thead>
+            <tr>
+                <th>Owner</th>
+                <th>Dog Name</th>
+                <th>City</th>
+                <th>State</th>
+                <th>License ID</th>
+                <th>Entry Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in report_data %}
+            <tr>
+                <td>{{ row.fname }} {{ row.lname }}</td>
+                <td>{{ row.dname }}</td>
+                <td>{{ row.city }}</td>
+                <td>{{ row.state }}</td>
+                <td>{{ row.odid }}</td>
+                <td>{{ row.entrydate }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+
+<script>
+const reportTypeSelect = document.getElementById('report_type');
+const dailyDiv = document.getElementById('daily_input');
+const monthlyDiv = document.getElementById('monthly_input');
+const annualDiv = document.getElementById('annual_input');
+
+function toggleInputs() {
+    dailyDiv.style.display = reportTypeSelect.value === 'daily' ? 'block' : 'none';
+    monthlyDiv.style.display = reportTypeSelect.value === 'monthly' ? 'block' : 'none';
+    annualDiv.style.display = reportTypeSelect.value === 'annual' ? 'block' : 'none';
+}
+
+// On load
+toggleInputs();
+reportTypeSelect.addEventListener('change', toggleInputs);
+</script>
+</body>
+</html>

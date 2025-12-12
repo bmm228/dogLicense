@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Dog License Cart</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; margin: 0; padding: 0; }
+        header { background-color: #af1848; color: white; padding: 20px; text-align: center; }
+        h1 { margin: 0; font-size: 28px; }
+        main { max-width: 900px; margin: 40px auto; background-color: white; border-radius: 8px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .cart-item { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #eee; padding: 15px 0; }
+        .cart-item:last-child { border-bottom: none; }
+        .cart-details { flex-grow: 1; }
+        .cart-details h3 { margin: 0; color: #333; }
+        .cart-details p { margin: 5px 0; color: #555; font-size: 14px; }
+        .owners { margin: 5px 0; }
+        .owners span { display: inline-block; margin-right: 10px; background: #f1f1f1; padding: 3px 8px; border-radius: 5px; font-size: 13px; }
+        .price { font-weight: bold; color: #af1848; font-size: 16px; min-width: 80px; text-align: right; }
+        .remove-btn { background-color: transparent; border: none; color: #af1848; font-weight: bold; cursor: pointer; font-size: 14px; text-decoration: underline; }
+        .remove-btn:hover { color: #661023; }
+        .cart-footer { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .total { font-size: 18px; font-weight: bold; color: #333; }
+        .btn { background-color: #af1848; color: white; padding: 12px 25px; border: none; border-radius: 5px; text-decoration: none; font-size: 16px; cursor: pointer; }
+        .btn:hover { background-color: #661023; }
+        .empty-cart { text-align: center; color: #666; margin-top: 40px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Your Dog License Cart</h1>
+    </header>
+
+    <main>
+        {% if cart and cart|length > 0 %}
+            {% for item in cart %}
+            <div class="cart-item">
+                <div class="cart-details">
+                    <h3>{{ item.dog_name }}</h3>
+                    <p><strong>Breed:</strong> {{ item.breed }} | <strong>Color:</strong> {{ item.color }}</p>
+                    <p><strong>Gender:</strong> {{ item.gender }}</p>
+                    <div class="owners">
+                        <strong>Owners:</strong>
+                        {% for owner in item.owners %}
+                            <span>{{ owner.owner_name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="price">${{ item.price }}.00</div>
+                <form method="POST" action="{{ url_for('remove_from_cart') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="did" value="{{ item.did }}">
+                    <button type="submit" class="remove-btn">Remove</button>
+                </form>
+            </div>
+            {% endfor %}
+
+            <div class="cart-footer">
+                <div class="total">Total: ${{ total_price }}.00</div>
+                <div>
+                    <a href="{{ url_for('dogInfo') }}" class="btn">Continue Shopping</a>
+                    <a href="{{ url_for('checkout') }}" class="btn">Checkout</a>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-cart">
+                <h2>Your cart is empty 🐶</h2>
+                <p><a href="{{ url_for('dogInfo') }}" class="btn">Go back to Dashboard</a></p>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

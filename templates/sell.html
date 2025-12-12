@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Owner information</title>
+
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .top-div { position: fixed; top: 0; left: 0; width: 100%; background-color: rgb(250, 118, 131); padding: 10px; z-index: 1000; }
+    .owner-container { background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); width: 600px; margin-top: 100px; overflow-y: auto; max-height: 85vh; }
+    h1, h2 { text-align: center; color: #333; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; color: #555; }
+    input[type="text"], input[type="email"], input[type="date"], input[type="tel"], select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 14px; font-family: Arial, sans-serif; }
+    button { background-color: #af1848; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+    button:hover { background-color: #661023; }
+    .button-group { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+    .button-group button, .button-group a button { flex: 1; }
+    .flash-message { padding: 10px; margin-bottom: 10px; border-radius: 4px; }
+    .flash-message.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; list-style-type: none; }
+    .flash-message.danger { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; list-style-type: none; }
+    .select2-container--default .select2-selection--single { background-color: #fff; border: 1px solid #ddd; border-radius: 4px; height: 40px; padding: 5px 10px; font-size: 14px; font-family: Arial, sans-serif; box-sizing: border-box; display: flex; align-items: center; }
+    .select2-container--default .select2-selection--single .select2-selection__rendered { color: #555; flex-grow: 1; padding-left: 0; }
+    .select2-container--default .select2-selection--single .select2-selection__arrow { height: 100%; right: 10px; width: 20px; display: flex; align-items: center; }
+    .select2-container--default.select2-container--focus .select2-selection--single, .select2-container--default .select2-selection--single:hover { border-color: #af1848; box-shadow: 0 0 0 1px #af1848; outline: none; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { padding: 8px; border: 1px solid #ddd; text-align: left; }
+    th { background-color: #af1848; color: white; }
+    a button { background-color: #555; }
+    a button:hover { background-color: #333; }
+  </style>
+
+  <!-- Flatpickr CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/airbnb.css"/>
+
+  <!-- Select2 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+</head>
+
+<body>
+  <div class="top-div">
+    <h1>Please enter the following information:</h1>
+  </div>
+
+  <div class="owner-container">
+    <h2>Owner Information</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+          {% for category, message in messages %}
+            <li class="flash-message {{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('sell') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="fname">Owner's first name:</label>
+        <input type="text" id="fname" name="fname" required>
+      </div>
+
+      <div class="form-group">
+        <label for="lname">Owner's last name:</label>
+        <input type="text" id="lname" name="lname" required>
+      </div>
+
+      <div class="form-group">
+        <label for="telephone">Telephone Number:</label>
+        <input type="tel" id="telephone" name="telephone" maxlength="12" placeholder="000-000-0000" required pattern="\d{3}-\d{3}-\d{4}">
+      </div>
+
+      <div class="form-group">
+        <label for="dob">Owner's Date of Birth:</label>
+        <input type="text" id="dob" name="dob" placeholder="MM/DD/YYYY" required>
+      </div>
+
+      <div class="form-group">
+        <label for="street">Street:</label>
+        <input type="text" id="street" name="street" required>
+      </div>
+
+      <div class="form-group">
+        <label for="township">Township:</label>
+        <input type="text" id="township" name="township" required>
+      </div>
+
+      <div class="form-group">
+        <label for="city">City:</label>
+        <input type="text" id="city" name="city" required>
+      </div>
+
+      <div class="form-group">
+        <label for="state">State:</label>
+        <select id="state" name="state" required>
+          <option value="PA" selected>Pennsylvania</option>
+          <option value="AL">Alabama</option><option value="AK">Alaska</option><option value="AZ">Arizona</option><option value="AR">Arkansas</option><option value="CA">California</option><option value="CO">Colorado</option><option value="CT">Connecticut</option><option value="DE">Delaware</option><option value="FL">Florida</option><option value="GA">Georgia</option><option value="HI">Hawaii</option><option value="ID">Idaho</option><option value="IL">Illinois</option><option value="IN">Indiana</option><option value="IA">Iowa</option><option value="KS">Kansas</option><option value="KY">Kentucky</option><option value="LA">Louisiana</option><option value="ME">Maine</option><option value="MD">Maryland</option><option value="MA">Massachusetts</option><option value="MI">Michigan</option><option value="MN">Minnesota</option><option value="MS">Mississippi</option><option value="MO">Missouri</option><option value="MT">Montana</option><option value="NE">Nebraska</option><option value="NV">Nevada</option><option value="NH">New Hampshire</option><option value="NJ">New Jersey</option><option value="NM">New Mexico</option><option value="NY">New York</option><option value="NC">North Carolina</option><option value="ND">North Dakota</option><option value="OH">Ohio</option><option value="OK">Oklahoma</option><option value="OR">Oregon</option><option value="RI">Rhode Island</option><option value="SC">South Carolina</option><option value="SD">South Dakota</option><option value="TN">Tennessee</option><option value="TX">Texas</option><option value="UT">Utah</option><option value="VT">Vermont</option><option value="VA">Virginia</option><option value="WA">Washington</option><option value="WV">West Virginia</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="zip">Zip Code:</label>
+        <input type="text" id="zip" name="zip" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+
+      <!-- Owners Table -->
+      <h2>Current Owners</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Select</th>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Telephone</th>
+            <th>DOB</th>
+            <th>Email</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for owner in owners %}
+          <tr>
+            <td style="text-align: center;">
+              <input type="checkbox" name="selected_owner" value="{{ owner.oid }}" {% if owner.oid|string in selected_owner_ids %}checked{% endif %}>
+            </td>
+            <td>{{ owner.fname }}</td>
+            <td>{{ owner.lname }}</td>
+            <td>{{ owner.telephone[:3] + '-' + owner.telephone[3:6] + '-' + owner.telephone[6:] if owner.telephone|length == 10 else owner.telephone }}</td>
+            <td>{% if owner.dob %}{{ owner.dob.strftime('%m/%d/%Y') }}{% else %}N/A{% endif %}</td>
+            <td>{{ owner.email }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="text-align:center;">No owners available</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- Buttons Group -->
+      <div class="button-group">
+        <button type="submit" name="action" value="add_owner">Add Another Owner</button>
+        <button type="submit" name="action" value="next">Continue</button>
+        <a href="{{ url_for('existingOwner') }}"><button type="button">Search Owner</button></a>
+      </div>
+    </form>
+  </div> 
+
+  <!-- Auto fills the - in the phone number -->
+  <script>
+    const phoneInput = document.getElementById('telephone');
+
+    phoneInput.addEventListener('input', (e) => {
+      let input = e.target.value.replace(/\D/g, ''); // Remove all non-digits
+      if (input.length > 3 && input.length <= 6) {
+        input = input.slice(0,3) + '-' + input.slice(3);
+      } else if (input.length > 6) {
+        input = input.slice(0,3) + '-' + input.slice(3,6) + '-' + input.slice(6,10);
+      }
+      e.target.value = input;
+    });
+  </script>
+
+  <!-- Auto fills the / in the date and checks for accuracy -->
+  <script>
+    const dobInput = document.getElementById('ownerdob');
+
+    function isValidDate(dateString) {
+      // Date format: MM/DD/YYYY
+      const parts = dateString.split('/');
+      if (parts.length !== 3) return false;
+
+      const month = parseInt(parts[0], 10);
+      const day = parseInt(parts[1], 10);
+      const year = parseInt(parts[2], 10);
+
+      if (
+        isNaN(month) || isNaN(day) || isNaN(year) ||
+        year < 1900 || year > 2100 ||
+        month < 1 || month > 12
+      ) {
+        return false;
+      }
+
+      const monthLengths = [
+        31,
+        (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)) ? 29 : 28,
+        31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+      ];
+
+      if (day < 1 || day > monthLengths[month - 1]) {
+        return false;
+      }
+
+      return true;
+    }
+
+    dobInput.addEventListener('input', (e) => {
+      let input = e.target.value.replace(/\D/g, ''); // Remove all non-digits
+
+      if (input.length > 2 && input.length <= 4) {
+        input = input.slice(0, 2) + '/' + input.slice(2);
+      } else if (input.length > 4) {
+        input = input.slice(0, 2) + '/' + input.slice(2, 4) + '/' + input.slice(4, 8);
+      }
+
+      e.target.value = input;
+
+      if (input.length === 10) {
+        if (isValidDate(input)) {
+          dobInput.style.borderColor = 'green';
+        } else {
+          dobInput.style.borderColor = 'red';
+        }
+      } else {
+        dobInput.style.borderColor = '';
+      }
+    });
+  </script>
+  
+</body>
+</html>

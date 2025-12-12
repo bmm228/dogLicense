@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>License Options</title>
+    <style>
+        body {font-family: Arial, sans-serif; background-color: #f9f9f9; display: flex; justify-content: center; align-items: center; height: 100vh;}
+        .options-container {background-color: white; padding: 40px; border-radius: 10px; box-shadow: 0 0 15px rgba(0,0,0,0.2); text-align: center;}
+        h2 {color: #333;}
+        .option-button {display: block; margin: 20px auto; padding: 15px 25px; background-color: #af1848; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; width: 250px;}
+        .option-button:hover {background-color: #661023;}
+    </style>
+</head>
+<body>
+    <div class="options-container">
+        <h2>What would you like to do?</h2>
+        <form action="{{ url_for('existingOwner') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="option-button">Use Existing Owner(s)</button>
+        </form>
+        <form action="{{ url_for('sell') }}" method="get">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="option-button">Add New Owner</button>
+        </form>
+    </div>
+</body>
+</html>

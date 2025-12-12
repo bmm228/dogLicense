@@ -1,0 +1,68 @@
+<!-- templates/reportResults.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Report Results</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        .container { max-width: 900px; margin: 80px auto 40px auto; background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .top-div { position: fixed; top: 0; left: 0; width: 100%; background-color: rgb(250, 118, 131); padding: 10px; z-index: 1000;}
+        h1, h2 { text-align: center; color: #333; margin: 5px 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #af1848; color: white; }
+        tr:hover { background-color: #f1f1f1; }
+        button { background-color: #af1848; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 20px; }
+        button:hover { background-color: #661023; }
+        .flash-message { padding: 10px; margin-bottom: 10px; border-radius: 4px; }
+        .flash-message.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .flash-message.danger { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+    <div class="top-div">
+        <h1>Sales Report Results</h1>
+        <h2>{{ report_type|capitalize }} | From {{ start_date }} to {{ end_date }}</h2>
+    </div>
+
+    <div class="container">
+        {% if sales %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Owner First Name</th>
+                        <th>Owner Last Name</th>
+                        <th>Dog Name</th>
+                        <th>Sale Date</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                        <tr>
+                            <td>{{ sale.fname }}</td>
+                            <td>{{ sale.lname }}</td>
+                            <td>{{ sale.dname }}</td>
+                            <td>{{ sale.sale_date }}</td>
+                            <td>${{ "%.2f"|format(sale.price) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No sales found for the selected date range.</p>
+        {% endif %}
+
+        <form action="{{ url_for('reports') }}" method="get">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Back to Reports</button>
+        </form>
+
+        <form action="{{ url_for('dashboard') }}" method="get">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Back to Dashboard</button>
+        </form>
+    </div>
+</body>
+</html>

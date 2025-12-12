@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dog License Certificates</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body { margin: 30px; background-color: #f8f9fa; }
+    .certificate { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.1); max-width: 800px; margin: 30px auto; page-break-after: always; }
+    .header { text-align: center; margin-bottom: 30px; }
+    .section-title { border-bottom: 2px solid #007bff; padding-bottom: 5px; margin-bottom: 15px; color: #007bff; }
+    .owner-list li { margin-bottom: 15px; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+
+  {% for dog in dogs %}
+  <div class="certificate">
+    <div class="header">
+      <h1>Dog License Certificate</h1>
+      <p class="text-muted">Issued by Dog Licensing System</p>
+      <hr />
+    </div>
+
+    <div>
+      <h3 class="section-title">Dog Information</h3>
+      <table class="table table-bordered">
+        <tbody>
+          <tr><th scope="row">Name</th><td>{{ dog.dname }}</td></tr>
+          <tr><th scope="row">Breed</th><td>{{ dog.breed }}</td></tr>
+          <tr><th scope="row">Age</th><td>{{ dog.age }}</td></tr>
+          <tr><th scope="row">Color</th><td>{{ dog.color }}</td></tr>
+          <tr><th scope="row">Gender</th><td>{{ dog.gender }}</td></tr>
+          <tr><th scope="row">Entry Date</th><td>{{ dog.entrydate.strftime('%B %d, %Y') }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <h3 class="section-title">Owner(s) Information</h3>
+      <ul class="list-unstyled owner-list">
+        {% for owner in owners %}
+          <li class="border p-3 rounded mb-3">
+            <strong>{{ owner.fname }} {{ owner.lname }}</strong><br />
+            {% if owner.email %}<strong>Email:</strong> {{ owner.email }}<br />{% endif %}
+            {% if owner.telephone %}<strong>Phone:</strong> {{ owner.telephone }}<br />{% endif %}
+            {% if owner.street or owner.city or owner.state or owner.zip %}
+              <strong>Address:</strong> {{ owner.street or '' }}{% if owner.street %}, {% endif %}{{ owner.city or '' }}{% if owner.city %}, {% endif %}{{ owner.state or '' }} {{ owner.zip or '' }}
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    {% if loop.last %}
+    <div class="text-center mt-4 no-print">
+        <button class="btn btn-primary me-2" onclick="window.print()">Print Certificates</button>
+
+        <!-- Go Home Button -->
+        <form action="{{ url_for('clear_session_and_return') }}" method="get" style="display:inline-block;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">  
+          <button type="submit" class="btn btn-secondary me-2">Go Home</button>
+        </form>
+
+        <!-- Send Email Button -->
+        <form action="{{ url_for('sendCertificates') }}" method="post" style="display:inline-block;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-success">Send Certificates by Email</button>
+        </form>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+</body>
+</html>

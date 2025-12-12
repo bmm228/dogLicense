@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Edit Selected Licenses</title>
+<style>
+body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 30px 15px; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; box-sizing: border-box; }
+.container { background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.1); width: 100%; max-width: 900px; margin-bottom: 30px; }
+h2 { text-align: center; color: #333; margin-bottom: 20px; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; background-color: white; }
+th, td { padding: 8px 10px; border: 1px solid #ddd; text-align: left; overflow-wrap: break-word; }
+thead { background-color: #af1848; color: white; }
+tbody tr:nth-child(even) { background-color: #f9f9f9; }
+input[type="text"] { width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+button { margin-top: 20px; background-color: #af1848; color: white; padding: 12px; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+button:hover { background-color: #661023; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Edit Selected Licenses</h2>
+
+  <form method="POST" action="{{ url_for('update_renewed_licenses') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <table>
+      <thead>
+        <tr>
+          <th>Owner</th>
+          <th>Dog Name</th>
+          <th>Street</th>
+          <th>Township</th>
+          <th>City</th>
+          <th>State</th>
+          <th>Zip</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for license in licenses %}
+        <tr>
+          <td>{{ license.fname }} {{ license.lname }}</td>
+          <td><input type="text" name="dname_{{ license.odid }}" value="{{ license.dname }}" required></td>
+          <td><input type="text" name="street_{{ license.odid }}" value="{{ license.street }}" required></td>
+          <td><input type="text" name="township_{{ license.odid }}" value="{{ license.township }}" required></td>
+          <td><input type="text" name="city_{{ license.odid }}" value="{{ license.city }}" required></td>
+          <td><input type="text" name="state_{{ license.odid }}" value="{{ license.state }}" required></td>
+          <td><input type="text" name="zip_{{ license.odid }}" value="{{ license.zip }}" required></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div style="text-align:center;">
+      <button type="submit">Save Changes and Return to Dashboard</button>
+    </div>
+  </form>
+</div>
+</body>
+</html>

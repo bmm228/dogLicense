@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Confirm License Renewal</title>
+<style>
+body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 30px 15px; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; box-sizing: border-box; }
+.container { background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.1); width: 100%; max-width: 900px; margin-bottom: 30px; }
+h2 { text-align: center; color: #333; margin-bottom: 20px; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; background-color: white; }
+th, td { padding: 8px 10px; border: 1px solid #ddd; text-align: left; overflow-wrap: break-word; }
+thead { background-color: #af1848; color: white; }
+tbody tr:nth-child(even) { background-color: #f9f9f9; }
+button { margin-top: 20px; background-color: #af1848; color: white; padding: 12px; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+button:hover { background-color: #661023; }
+.actions { display: flex; justify-content: space-between; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Confirm License Renewal</h2>
+
+  {% if licenses %}
+  <table>
+    <thead>
+      <tr>
+        <th>Owner</th>
+        <th>Dog Name</th>
+        <th>Street</th>
+        <th>Township</th>
+        <th>City</th>
+        <th>State</th>
+        <th>Zip</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for license in licenses %}
+      <tr>
+        <td>{{ license.fname }} {{ license.lname }}</td>
+        <td>{{ license.dname }}</td>
+        <td>{{ license.street }}</td>
+        <td>{{ license.township }}</td>
+        <td>{{ license.city }}</td>
+        <td>{{ license.state }}</td>
+        <td>{{ license.zip }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="actions">
+    <!-- Keep Shopping -->
+    <form method="GET" action="{{ url_for('renew') }}">
+      <button type="submit">Keep Shopping</button>
+    </form>
+
+    <!-- Continue to Checkout -->
+    <form method="POST" action="{{ url_for('renew_licenses_checkout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Continue to Checkout</button>
+    </form>
+  </div>
+  {% else %}
+    <p>No licenses selected for renewal.</p>
+  {% endif %}
+
+</div>
+</body>
+</html>

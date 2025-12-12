@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Report PDF</title>
+<style>
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { padding: 8px; border: 1px solid #000; text-align: left; }
+    thead { background-color: #ddd; }
+    h1 { text-align: center; }
+</style>
+</head>
+<body>
+<h1>{{ report_type|capitalize }} Report</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Owner</th>
+            <th>Dog Name</th>
+            <th>City</th>
+            <th>State</th>
+            <th>License ID</th>
+            <th>Entry Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in report_data %}
+        <tr>
+            <td>{{ row.fname }} {{ row.lname }}</td>
+            <td>{{ row.dname }}</td>
+            <td>{{ row.city }}</td>
+            <td>{{ row.state }}</td>
+            <td>{{ row.odid }}</td>
+            <td>{{ row.entrydate }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</body>
+</html>
